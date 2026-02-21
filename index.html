@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volvo 850 T5R - Analyse Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a0a;
+      --bg-card: #141414;
+      --accent-red: #e63946;
+      --accent-red-dark: #b82d38;
+      --accent-gold: #d4af37;
+      --text-light: #f1f1f1;
+      --text-dim: #888;
+      --speed-gradient: linear-gradient(135deg, #e63946 0%, #ff6b6b 50%, #ffa500 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(230, 57, 70, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(255,255,255,0.01) 2px,
+          rgba(255,255,255,0.01) 4px
+        );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeInDown 1s ease-out;
+    }
+
+    .brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 8rem);
+      letter-spacing: 0.15em;
+      background: var(--speed-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .model {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.2rem;
+      color: var(--text-dim);
+      letter-spacing: 0.5em;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      color: var(--accent-gold);
+      margin-top: 20px;
+      font-weight: 300;
+    }
+
+    /* Hero section with speedometer */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 80px;
+      animation: fadeInUp 1s ease-out 0.3s backwards;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .speedometer {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .speed-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--bg-card);
+      background: 
+        conic-gradient(
+          from 135deg,
+          var(--accent-red) 0deg,
+          var(--accent-red) 108deg,
+          var(--accent-gold) 108deg,
+          var(--accent-gold) 180deg,
+          transparent 180deg
+        );
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 3px));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 3px));
+    }
+
+    .speed-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .speed-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 15vw, 7rem);
+      line-height: 1;
+      color: var(--text-light);
+    }
+
+    .speed-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      color: var(--text-dim);
+      letter-spacing: 0.3em;
+    }
+
+    .speed-label {
+      position: absolute;
+      bottom: 25%;
+      font-size: 0.8rem;
+      color: var(--accent-red);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 24px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(230, 57, 70, 0.1);
+      border-color: var(--accent-red);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      line-height: 1;
+      color: var(--text-light);
+    }
+
+    .stat-unit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--accent-red);
+      margin-left: 4px;
+    }
+
+    .stat-note {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+
+    /* Data table section */
+    .section {
+      margin-bottom: 60px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-red), transparent);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 16px 20px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: rgba(230, 57, 70, 0.1);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-red);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .data-table td {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+    }
+
+    .data-table td:first-child {
+      color: var(--accent-gold);
+    }
+
+    /* Acceleration bars */
+    .accel-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .accel-bar {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .accel-range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      width: 140px;
+      color: var(--text-dim);
+    }
+
+    .bar-container {
+      flex: 1;
+      height: 24px;
+      background: var(--bg-card);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--speed-gradient);
+      border-radius: 4px;
+      transition: width 1s ease-out;
+      width: 0;
+    }
+
+    .bar-value {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      font-weight: 700;
+    }
+
+    /* Technical specs */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .spec-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .spec-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      margin-bottom: 16px;
+    }
+
+    .spec-list {
+      list-style: none;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+    }
+
+    .spec-list li:last-child {
+      border-bottom: none;
+    }
+
+    .spec-list .label {
+      color: var(--text-dim);
+    }
+
+    .spec-list .value {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-light);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      margin-top: 60px;
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-bar {
+      animation: growBar 1.5s ease-out forwards;
+    }
+
+    @keyframes growBar {
+      from {
+        width: 0;
+      }
+    }
+
+    /* Video preview */
+    .video-preview {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="brand">Volvo</h1>
+      <p class="model">850 T5R</p>
+      <p class="tagline">Analyse de Performance · Vidéo d'accélération</p>
+    </header>
+
+    <section class="hero">
+      <div class="speedometer">
+        <div class="speed-ring"></div>
+        <div class="speed-value">
+          <span class="speed-number">245</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+        <span class="speed-label">Vmax enregistrée</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Puissance estimée</div>
+          <div class="stat-value">400<span class="stat-unit">ch</span></div>
+          <div class="stat-note">Moteur turbo modifié</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Couple estimé</div>
+          <div class="stat-value">550<span class="stat-unit">Nm</span></div>
+          <div class="stat-note">Turbo performants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">0-100 km/h</div>
+          <div class="stat-value">5.4<span class="stat-unit">s</span></div>
+          <div class="stat-note">Théorique (sans patinage)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Accélération max</div>
+          <div class="stat-value">3.5<span class="stat-unit">m/s²</span></div>
+          <div class="stat-note">155-180 km/h</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Données d'accélération</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Temps</th>
+            <th>Vitesse</th>
+            <th>Vitesse (m/s)</th>
+            <th>Accélération</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>8s</td>
+            <td>~70 km/h</td>
+            <td>19.4 m/s</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>10s</td>
+            <td>~100 km/h</td>
+            <td>27.8 m/s</td>
+            <td>4.2 m/s²</td>
+          </tr>
+          <tr>
+            <td>12s</td>
+            <td>~115 km/h</td>
+            <td>31.9 m/s</td>
+            <td>2.1 m/s²</td>
+          </tr>
+          <tr>
+            <td>14s</td>
+            <td>~135 km/h</td>
+            <td>37.5 m/s</td>
+            <td>2.8 m/s²</td>
+          </tr>
+          <tr>
+            <td>16s</td>
+            <td>~155 km/h</td>
+            <td>43.1 m/s</td>
+            <td>2.8 m/s²</td>
+          </tr>
+          <tr>
+            <td>18s</td>
+            <td>~180 km/h</td>
+            <td>50.0 m/s</td>
+            <td>3.5 m/s² ⭐</td>
+          </tr>
+          <tr>
+            <td>20s</td>
+            <td>~200 km/h</td>
+            <td>55.6 m/s</td>
+            <td>2.8 m/s²</td>
+          </tr>
+          <tr>
+            <td>22s</td>
+            <td>~220 km/h</td>
+            <td>61.1 m/s</td>
+            <td>2.8 m/s²</td>
+          </tr>
+          <tr>
+            <td>24s</td>
+            <td>~230 km/h</td>
+            <td>63.9 m/s</td>
+            <td>1.4 m/s²</td>
+          </tr>
+          <tr>
+            <td>26s</td>
+            <td>~245 km/h</td>
+            <td>68.1 m/s</td>
+            <td>2.1 m/s²</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Accélération par plage de vitesse</h2>
+      <div class="accel-chart">
+        <div class="accel-bar">
+          <span class="accel-range">120 → 135 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 60%; --delay: 0.1s"></div>
+            <span class="bar-value">2.1 m/s²</span>
+          </div>
+        </div>
+        <div class="accel-bar">
+          <span class="accel-range">135 → 155 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 80%; --delay: 0.2s"></div>
+            <span class="bar-value">2.8 m/s²</span>
+          </div>
+        </div>
+        <div class="accel-bar">
+          <span class="accel-range">155 → 180 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 100%; --delay: 0.3s"></div>
+            <span class="bar-value">3.5 m/s² ⭐</span>
+          </div>
+        </div>
+        <div class="accel-bar">
+          <span class="accel-range">180 → 200 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 80%; --delay: 0.4s"></div>
+            <span class="bar-value">2.8 m/s²</span>
+          </div>
+        </div>
+        <div class="accel-bar">
+          <span class="accel-range">200 → 220 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 80%; --delay: 0.5s"></div>
+            <span class="bar-value">2.8 m/s²</span>
+          </div>
+        </div>
+        <div class="accel-bar">
+          <span class="accel-range">220 → 240 km/h</span>
+          <div class="bar-container">
+            <div class="bar-fill" style="width: 80%; --delay: 0.6s"></div>
+            <span class="bar-value">2.8 m/s²</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Spécifications techniques</h2>
+      <div class="specs-grid">
+        <div class="spec-card">
+          <h3 class="spec-title">Véhicule</h3>
+          <ul class="spec-list">
+            <li><span class="label">Modèle</span><span class="value">Volvo 850 T5R</span></li>
+            <li><span class="label">Masse (avec conducteur)</span><span class="value">1420 kg</span></li>
+            <li><span class="label">Boîte</span><span class="value">Manuelle M56</span></li>
+            <li><span class="label">Propulsion</span><span class="value">Traction avant</span></li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <h3 class="spec-title">Transmission</h3>
+          <ul class="spec-list">
+            <li><span class="label">Rapport pont</span><span class="value">4.00:1</span></li>
+            <li><span class="label">3e vitesse</span><span class="value">1.19:1</span></li>
+            <li><span class="label">4e vitesse</span><span class="value">0.87:1</span></li>
+            <li><span class="label">5e vitesse</span><span class="value">0.70:1</span></li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <h3 class="spec-title">Performance estimée</h3>
+          <ul class="spec-list">
+            <li><span class="label">Puissance</span><span class="value">400-450 ch</span></li>
+            <li><span class="label">Couple</span><span class="value">550-600 Nm</span></li>
+            <li><span class="label">0-100 km/h</span><span class="value">~5.4 s</span></li>
+            <li><span class="label">Vmax</span><span class="value">245+ km/h</span></li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <h3 class="spec-title">Notes</h3>
+          <ul class="spec-list">
+            <li><span class="label">Patinage</span><span class="value">3e → 4e</span></li>
+            <li><span class="label">Turbo</span><span class="value">Upgrade</span></li>
+            <li><span class="label">ECU</span><span class="value">Remappée</span></li>
+            <li><span class="label">Pertes trans.</span><span class="value">~15%</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Analyse basée sur une vidéo d'accélération · Volvo 850 T5R Turbo Modifié</p>
+    </footer>
+  </div>
+
+  <script>
+    // Animate bars on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bars = entry.target.querySelectorAll('.bar-fill');
+          bars.forEach((bar, i) => {
+            setTimeout(() => {
+              bar.style.width = bar.style.width;
+              bar.classList.add('animate-bar');
+            }, i * 100);
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.accel-chart').forEach(chart => {
+      observer.observe(chart);
+    });
+  </script>
+</body>
+</html>
